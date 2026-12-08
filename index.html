@@ -104,8 +104,9 @@ async function boot() {
     if (r.status === 404) return showSetup('Speicher nicht gefunden oder der Schlüssel hat keinen Zugriff darauf.');
     if (!r.ok) await fail(r);
     G.branch = (await r.json()).default_branch || 'main'; try { localStorage.setItem(K, JSON.stringify(G)); } catch {}
-    const [css, html, js] = await Promise.all(['.akte/app.css', '.akte/app.html', '.akte/app.js'].map(p => GH.read(p)));
-    if (!js) return showSetup('Im Speicher fehlt die App (Ordner .akte).');
+    let dir = '.akte'; if (!(await GH.exists('.akte/app.js'))) dir = 'akte-app';
+    const [css, html, js] = await Promise.all(['app.css', 'app.html', 'app.js'].map(f => GH.read(`${dir}/${f}`)));
+    if (!js) return showSetup('Im Speicher fehlt die App (Ordner akte-app).');
     const st = document.createElement('style'); st.textContent = css || ''; document.head.append(st);
     document.body.innerHTML = html || '<main id="main"></main>';
     const s = document.createElement('script'); s.textContent = js; document.body.append(s);
